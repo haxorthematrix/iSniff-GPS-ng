@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ client.mac }} — iSniff-GPS-ng{% endblock %}
+{% block content %}
+{% if not client %}
+<p>Client not found.</p>
+{% else %}
+<h1>{{ client.name or client.mac }}</h1>
+<table>
+  <tr><th>MAC</th><td>{{ client.mac }}</td></tr>
+  <tr><th>Manufacturer</th><td>{{ client.manufacturer or "Unknown" }}</td></tr>
+  <tr><th>Last Seen</th><td>{{ client.last_seen or "Never" }}</td></tr>
+  <tr><th>Comment</th><td>{{ client.comment or "" }}</td></tr>
+</table>
+
+<h2>Probed Networks</h2>
+<table>
+  <thead><tr><th>SSID</th><th>BSSID</th><th>Last Probed</th></tr></thead>
+  <tbody>
+    {% for ap in client.probed_networks %}
+    <tr>
+      <td><a href="/networks/{{ ap.ssid or ap.bssid }}">{{ ap.ssid or "(hidden)" }}</a></td>
+      <td>{{ ap.bssid or "" }}</td>
+      <td>{{ ap.last_probed or "" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No probed networks.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

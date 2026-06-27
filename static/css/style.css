@@ -1,0 +1,20 @@
+body { font-family: sans-serif; margin: 0; padding: 0; background: #1a1a2e; color: #e0e0e0; }
+nav { background: #16213e; padding: 10px 20px; display: flex; gap: 16px; }
+nav a { color: #00d4ff; text-decoration: none; font-weight: bold; }
+nav a:hover { color: #fff; }
+main { padding: 20px; }
+h1, h2, h3 { color: #00d4ff; }
+table { border-collapse: collapse; width: 100%; margin-top: 1em; }
+th, td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
+th { background: #16213e; color: #00d4ff; }
+tr:nth-child(even) { background: #0f3460; }
+a { color: #00d4ff; }
+a:hover { color: #fff; }
+form { margin: 1em 0; }
+input[type=text] { background: #0f3460; color: #e0e0e0; border: 1px solid #00d4ff;
+  padding: 6px 10px; border-radius: 3px; }
+button, input[type=submit] { background: #00d4ff; color: #1a1a2e; border: none;
+  padding: 7px 16px; border-radius: 3px; cursor: pointer; font-weight: bold; }
+button:hover { background: #fff; }
+code { background: #0f3460; padding: 2px 6px; border-radius: 3px; }
+#panel { margin-bottom: 8px; }

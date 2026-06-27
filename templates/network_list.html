@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Networks — iSniff-GPS-ng{% endblock %}
+{% block content %}
+<h1>Networks ({{ networks | length }})</h1>
+<table>
+  <thead>
+    <tr>
+      <th>SSID</th>
+      <th>BSSID</th>
+      <th>Manufacturer</th>
+      <th>Last Probed</th>
+      <th>Clients</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ap in networks %}
+    <tr>
+      <td><a href="/networks/{{ ap.ssid or ap.bssid }}">{{ ap.ssid or "(hidden)" }}</a></td>
+      <td>{{ ap.bssid or "" }}</td>
+      <td>{{ ap.manufacturer or "" }}</td>
+      <td>{{ ap.last_probed or "" }}</td>
+      <td>{{ ap.probing_clients | length }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No networks captured yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

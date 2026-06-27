@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Clients — iSniff-GPS-ng{% endblock %}
+{% block content %}
+<h1>Clients ({{ clients | length }})</h1>
+<table>
+  <thead>
+    <tr>
+      <th>MAC</th>
+      <th>Name</th>
+      <th>Manufacturer</th>
+      <th>Last Seen</th>
+      <th>Probed Networks</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in clients %}
+    <tr>
+      <td><a href="/clients/{{ c.mac }}">{{ c.mac }}</a></td>
+      <td>{{ c.name or "" }}</td>
+      <td>{{ c.manufacturer or "" }}</td>
+      <td>{{ c.last_seen or "" }}</td>
+      <td>{{ c.probed_networks | length }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No clients captured yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

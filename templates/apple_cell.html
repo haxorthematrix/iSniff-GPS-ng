@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Apple Cell Geolocation — iSniff-GPS-ng{% endblock %}
+
+{% block head %}
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; }
+  #map-canvas { height: calc(100vh - 160px); width: 100%; }
+  #panel { padding: 6px 0; }
+  #panel button { margin-right: 4px; }
+  #results { min-height: 1.4em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Apple Cell Geolocation</h2>
+<p>Cell ID: <code>{{ cell_id }}</code> {% if lte %}<em>(LTE)</em>{% endif %}</p>
+
+{% if results %}
+<h3 id="results">{{ results.cells | length }} cells shown.</h3>
+<div id="panel">
+  <button onclick="toggleMarkers()">Toggle markers</button>
+  <button onclick="applyFilter()">Filter</button>
+  <button onclick="showAll()">Show all</button>
+  <button onclick="toggleHeatmap()">Toggle heatmap</button>
+</div>
+<div id="map-canvas"></div>
+
+<table style="margin-top:1em">
+  <thead><tr><th>Cell ID</th><th>Description</th><th>Lat</th><th>Lon</th></tr></thead>
+  <tbody>
+    {% for c in results.cells %}
+    <tr>
+      <td>{{ c.cell_id }}</td>
+      <td>{{ c.desc }}</td>
+      <td>{{ "%.6f" | format(c.lat) }}</td>
+      <td>{{ "%.6f" | format(c.lon) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script id="map-data" type="application/json">
+{{ map_json | safe }}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if results and maps_key %}
+<script>
+(function () {
+  const cells = JSON.parse(document.getElementById('map-data').textContent);
+  const queriedId = "{{ cell_id }}";
+
+  let map, heatmap;
+  const markerObjects = [];
+  const pointArray = [];
+
+  const bigRed   = { path: 0, fillOpacity: 1.0, fillColor: '#ff0000',
+                     strokeOpacity: 1, strokeColor: '#000', strokeWeight: 1, scale: 7 };
+  const blueCell = { path: 0, fillOpacity: 1.0, fillColor: '#0000ff',
+                     strokeOpacity: 1, strokeColor: '#000', strokeWeight: 1, scale: 4 };
+
+  window.initMap = function () {
+    const first = cells[0];
+    const center = first ? { lat: first.lat, lng: first.lon } : { lat: 0, lng: 0 };
+
+    map = new google.maps.Map(document.getElementById('map-canvas'), {
+      zoom: 13, center, mapTypeId: 'roadmap'
+    });
+
+    const dm = new google.maps.drawing.DrawingManager({
+      drawingControl: true,
+      drawingControlOptions: {
+        position: google.maps.ControlPosition.TOP_CENTER,
+        drawingModes: ['circle', 'polygon', 'polyline', 'rectangle']
+      }
+    });
+    dm.setMap(map);
+
+    cells.forEach(function (c) {
+      const icon = c.cell_id === queriedId ? bigRed : blueCell;
+      const m = new google.maps.Marker({
+        position: { lat: c.lat, lng: c.lon },
+        map,
+        title: c.cell_id + ' ' + c.desc,
+        icon
+      });
+      markerObjects.push(m);
+      pointArray.push(new google.maps.LatLng(c.lat, c.lon));
+    });
+
+    heatmap = new google.maps.visualization.HeatmapLayer({
+      data: new google.maps.MVCArray(pointArray)
+    });
+  };
+
+  window.toggleHeatmap  = () => heatmap.setMap(heatmap.getMap() ? null : map);
+  window.toggleMarkers  = () => markerObjects.forEach(m => m.setVisible(!m.getVisible()));
+
+  window.showAll = function () {
+    markerObjects.forEach(m => m.setVisible(true));
+    document.getElementById('results').textContent = markerObjects.length + ' cells shown.';
+  };
+
+  window.applyFilter = function () {
+    const filter = prompt('Enter operator to show:');
+    if (!filter) return;
+    let count = 0;
+    markerObjects.forEach(m => {
+      const match = m.title.toUpperCase().includes(filter.toUpperCase());
+      m.setVisible(match);
+      if (match) count++;
+    });
+    document.getElementById('results').textContent = count + ' cells matching ' + filter;
+  };
+})();
+</script>
+<script async
+  src="https://maps.googleapis.com/maps/api/js?key={{ maps_key }}&libraries=visualization,drawing&callback=initMap">
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}iSniff-GPS-ng{% endblock %}
+{% block content %}
+<h1>iSniff-GPS-ng</h1>
+<p>Passive WiFi reconnaissance and geolocation tool.</p>
+
+<table>
+  <tr>
+    <td><strong>Clients captured</strong></td>
+    <td><a href="/clients/">{{ client_count }}</a></td>
+  </tr>
+  <tr>
+    <td><strong>Networks seen</strong></td>
+    <td><a href="/networks/">{{ network_count }}</a></td>
+  </tr>
+</table>
+
+<h2>Quick links</h2>
+<ul>
+  <li><a href="/clients/">Browse captured clients</a></li>
+  <li><a href="/networks/">Browse captured networks</a></li>
+  <li><a href="/geolocation/apple-wifi">Apple WiFi geolocation</a></li>
+  <li><a href="/geolocation/wigle">Wigle SSID search</a></li>
+  <li><a href="/stats/">Statistics</a></li>
+  <li><a href="/admin/">Admin</a></li>
+  <li><a href="/docs">API docs (OpenAPI)</a></li>
+</ul>
+{% endblock %}

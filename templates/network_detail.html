@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ ap.ssid or ap.bssid }} — iSniff-GPS-ng{% endblock %}
+{% block content %}
+{% if not ap %}
+<p>Network not found.</p>
+{% else %}
+<h1>{{ ap.ssid or "(hidden)" }}</h1>
+<table>
+  <tr><th>SSID</th><td>{{ ap.ssid or "(hidden)" }}</td></tr>
+  <tr><th>BSSID</th><td>{{ ap.bssid or "" }}</td></tr>
+  <tr><th>Manufacturer</th><td>{{ ap.manufacturer or "Unknown" }}</td></tr>
+  <tr><th>Last Probed</th><td>{{ ap.last_probed or "Never" }}</td></tr>
+  <tr><th>Lat/Lon</th><td>{{ ap.lat }}, {{ ap.lon }}</td></tr>
+  <tr><th>Address</th><td>{{ ap.address or "" }}</td></tr>
+  <tr><th>Comment</th><td>{{ ap.comment or "" }}</td></tr>
+</table>
+
+{% if ap.bssid %}
+<p>
+  <a href="/geolocation/apple-wifi/{{ ap.bssid }}">Geolocate via Apple WiFi service</a>
+</p>
+{% endif %}
+
+<h2>Probing Clients</h2>
+<table>
+  <thead><tr><th>MAC</th><th>Manufacturer</th><th>Last Seen</th></tr></thead>
+  <tbody>
+    {% for c in ap.probing_clients %}
+    <tr>
+      <td><a href="/clients/{{ c.mac }}">{{ c.mac }}</a></td>
+      <td>{{ c.manufacturer or "" }}</td>
+      <td>{{ c.last_seen or "" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No probing clients.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

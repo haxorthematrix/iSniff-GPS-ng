@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Wigle SSID Search — iSniff-GPS-ng{% endblock %}
+
+{% block head %}
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; }
+  #map-canvas { height: calc(100vh - 200px); width: 100%; }
+  #results { min-height: 1.4em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Wigle SSID Search</h2>
+
+<form method="get" action="/geolocation/wigle">
+  <label>SSID: <input name="ssid" type="text" value="{{ ssid or '' }}" placeholder="MyNetwork"></label>
+  <button type="submit">Search</button>
+</form>
+
+{% if results %}
+<h3 id="results">{{ results | length }} results for <em>{{ ssid }}</em></h3>
+<div id="map-canvas"></div>
+
+<table style="margin-top:1em">
+  <thead><tr><th>Network</th><th>Lat</th><th>Lon</th></tr></thead>
+  <tbody>
+    {% for key, (lat, lon) in results.items() %}
+    <tr>
+      <td>{{ key }}</td>
+      <td>{{ "%.6f" | format(lat) }}</td>
+      <td>{{ "%.6f" | format(lon) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script id="map-data" type="application/json">
+{{ map_json | safe }}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if results and maps_key %}
+<script>
+(function () {
+  const entries = JSON.parse(document.getElementById('map-data').textContent);
+
+  window.initMap = function () {
+    const first = entries[0];
+    const center = first ? { lat: first.lat, lng: first.lon } : { lat: 0, lng: 0 };
+
+    const map = new google.maps.Map(document.getElementById('map-canvas'), {
+      zoom: 14, center, mapTypeId: 'roadmap'
+    });
+
+    entries.forEach(function (e) {
+      new google.maps.Marker({
+        position: { lat: e.lat, lng: e.lon },
+        map,
+        title: e.label
+      });
+    });
+  };
+})();
+</script>
+<script async
+  src="https://maps.googleapis.com/maps/api/js?key={{ maps_key }}&callback=initMap">
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+# Web framework
+fastapi>=0.110
+uvicorn[standard]>=0.29
+jinja2>=3.1
+python-multipart>=0.0.9
+aiofiles>=23.0
+
+# Database
+sqlmodel>=0.0.16
+alembic>=1.13
+sqladmin>=0.16
+
+# Packet capture
+scapy>=2.5
+
+# Geolocation services
+requests>=2.31
+protobuf>=4.25
+
+# DNS/mDNS parsing
+dnslib>=0.9
+
+# MAC OUI lookup
+netaddr>=0.9
+
+# Config from environment
+python-dotenv>=1.0
+pydantic-settings>=2.0
